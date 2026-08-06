@@ -190,6 +190,8 @@ const filterTabs = ["All", "Real Estate", "Health & Beauty", "Hospitality"];
 
 export default function HomePage() {
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [formSending, setFormSending] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
@@ -647,15 +649,37 @@ export default function HomePage() {
             onSubmit={(e) => {
               e.preventDefault();
               const form = e.currentTarget;
-              fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
-                .then((res) => { if (res.ok) setFormSubmitted(true); });
+              const data = new FormData(form);
+
+              // Reply-to so the alert email can be answered directly, and a
+              // subject line that names the lead instead of "New submission".
+              const email = String(data.get("email") ?? "").trim();
+              const name = String(data.get("name") ?? "").trim();
+              const business = String(data.get("business") ?? "").trim();
+              data.set("_replyto", email);
+              data.set("_subject", `New FireReel lead — ${name}${business ? ` (${business})` : ""}`);
+
+              setFormSending(true);
+              setFormError(null);
+              fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } })
+                .then((res) => {
+                  if (res.ok) setFormSubmitted(true);
+                  else setFormError("Something went wrong sending that — please try again in a moment.");
+                })
+                .catch(() => setFormError("Couldn't reach our server. Check your connection and try again."))
+                .finally(() => setFormSending(false));
             }}
             className="space-y-3">
+            {/* Honeypot — hidden from people, filled in by bots. Formspree discards those. */}
+            <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input name="name" type="text" required placeholder="Full name" className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm text-text placeholder-text-tertiary focus:outline-none focus:border-primary transition" />
               <input name="email" type="email" required placeholder="Email address" className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm text-text placeholder-text-tertiary focus:outline-none focus:border-primary transition" />
             </div>
-            <input name="business" type="text" required placeholder="Business name" className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm text-text placeholder-text-tertiary focus:outline-none focus:border-primary transition" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input name="phone" type="tel" required placeholder="Phone number" className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm text-text placeholder-text-tertiary focus:outline-none focus:border-primary transition" />
+              <input name="business" type="text" required placeholder="Business name" className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm text-text placeholder-text-tertiary focus:outline-none focus:border-primary transition" />
+            </div>
             <select name="plan" className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm text-text focus:outline-none focus:border-primary transition">
               <option value="starter">Starter — 2 ads · $590/mo</option>
               <option value="growth">Growth — 4 ads · $997/mo</option>
@@ -670,10 +694,13 @@ export default function HomePage() {
             </select>
             <textarea name="message" rows={4} placeholder="Tell us about your business — what you sell, who your customers are, and what kind of ads you're after"
               className="w-full bg-bg border border-border rounded-xl px-4 py-3 text-sm text-text placeholder-text-tertiary focus:outline-none focus:border-primary transition resize-none" />
-            <button type="submit" className="w-full text-white rounded-xl py-4 text-[15px] font-semibold cursor-pointer transition"
+            <button type="submit" disabled={formSending} className="w-full text-white rounded-xl py-4 text-[15px] font-semibold cursor-pointer transition disabled:opacity-60 disabled:cursor-not-allowed"
               style={{ background: "linear-gradient(135deg, #E05C2A 0%, #FF7040 100%)", boxShadow: "0 4px 30px rgba(224,92,42,0.3)" }}>
-              Get my first ads →
+              {formSending ? "Sending…" : "Get my first ads →"}
             </button>
+            {formError && (
+              <p role="alert" className="text-sm text-red-400 pt-1">{formError}</p>
+            )}
           </form>
         )}
       </section>
