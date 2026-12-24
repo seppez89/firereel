@@ -27,20 +27,30 @@ export const metadata: Metadata = {
     siteName: "FireReel",
     locale: "en_US",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "FireReel AI video ad agency",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Blog — Video Ad Strategy & Insights | FireReel",
     description:
       "Practical guides on video advertising strategy, AI production, and social media formats.",
+    images: ["/og-image.png"],
   },
 };
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(`${dateStr}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
