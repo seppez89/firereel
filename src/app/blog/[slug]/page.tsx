@@ -35,20 +35,31 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       locale: "en_US",
       type: "article",
       publishedTime: post.date,
+      modifiedTime: post.dateModified ?? post.date,
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "FireReel AI video ad agency",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: post.metaTitle,
       description: post.metaDescription,
+      images: ["/og-image.png"],
     },
   };
 }
 
 function formatDate(dateStr: string): string {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(`${dateStr}T00:00:00Z`).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
@@ -74,7 +85,8 @@ export default async function BlogPostPage({ params }: Props) {
     headline: post.title,
     description: post.metaDescription,
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.dateModified ?? post.date,
+    image: "https://firereel.net/og-image.png",
     author: {
       "@type": "Organization",
       name: "FireReel",
@@ -154,6 +166,12 @@ export default async function BlogPostPage({ params }: Props) {
                 {post.category}
               </span>
               <span className="text-xs text-text-tertiary">{formatDate(post.date)}</span>
+              {post.dateModified && post.dateModified !== post.date && (
+                <>
+                  <span className="text-border-secondary">·</span>
+                  <span className="text-xs text-text-tertiary">Updated {formatDate(post.dateModified)}</span>
+                </>
+              )}
               <span className="text-border-secondary">·</span>
               <span className="text-xs text-text-tertiary">{post.readTime}</span>
             </div>
@@ -180,6 +198,7 @@ export default async function BlogPostPage({ params }: Props) {
                 [&>strong]:text-text [&>strong]:font-medium
                 [&_strong]:text-text [&_strong]:font-medium
                 [&_em]:text-text-secondary [&_em]:italic
+                [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:brightness-110
               "
               dangerouslySetInnerHTML={{ __html: post.content }}
             />

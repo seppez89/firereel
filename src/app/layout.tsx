@@ -15,10 +15,16 @@ const dmSans = DM_Sans({
   variable: "--font-dm",
 });
 
+const siteTitle = "FireReel | AI Video Ad Agency for Monthly Video Ads";
+const siteDescription =
+  "FireReel is an AI video ad agency. We make scroll-stopping video ads every month, with AI production and human creative direction. Plans from $590. No lock-in contracts.";
+
 export const metadata: Metadata = {
-  title: "FireReel — AI Video Ad Agency | Premium Video Ads on Subscription",
-  description:
-    "Scroll-stopping video ads delivered monthly on subscription. AI-powered production with human creative direction. From $590/mo. No agency fees, no filming, no lock-in contracts.",
+  title: {
+    default: siteTitle,
+    template: "%s",
+  },
+  description: siteDescription,
   keywords: [
     "AI video ads", "video ad agency", "video ads subscription", "AI video production",
     "social media video ads", "TikTok ads", "Instagram Reels ads", "Facebook video ads",
@@ -27,12 +33,10 @@ export const metadata: Metadata = {
     "UGC video ads", "product video ads", "video ads for small business",
   ],
   metadataBase: new URL("https://firereel.net"),
-  alternates: {
-    canonical: "https://firereel.net",
-  },
+  applicationName: "FireReel",
   openGraph: {
-    title: "FireReel — AI Video Ads That Actually Convert",
-    description: "Premium video ads delivered monthly. AI speed, human quality. From $590/mo with no lock-in contracts.",
+    title: siteTitle,
+    description: siteDescription,
     url: "https://firereel.net",
     siteName: "FireReel",
     locale: "en_US",
@@ -42,14 +46,14 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "FireReel — AI Video Ad Agency",
+        alt: "FireReel AI video ad agency",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "FireReel — AI Video Ads That Actually Convert",
-    description: "Premium video ads delivered monthly. AI speed, human quality. From $590/mo.",
+    title: siteTitle,
+    description: siteDescription,
     images: ["/og-image.png"],
   },
   robots: {
@@ -63,6 +67,85 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+};
+
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://firereel.net/#organization",
+      name: "FireReel",
+      url: "https://firereel.net",
+      logo: {
+        "@type": "ImageObject",
+        url: "https://firereel.net/logo.png",
+      },
+      image: "https://firereel.net/og-image.png",
+      description:
+        "FireReel is an AI video ad agency that delivers premium video ads on a monthly subscription, with AI production speed and human creative direction.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://firereel.net/#website",
+      name: "FireReel",
+      url: "https://firereel.net",
+      description: siteDescription,
+      publisher: {
+        "@id": "https://firereel.net/#organization",
+      },
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://firereel.net/#service",
+      name: "FireReel",
+      url: "https://firereel.net",
+      logo: "https://firereel.net/logo.png",
+      image: "https://firereel.net/og-image.png",
+      description:
+        "AI-powered video ad agency delivering premium video ads on monthly subscription. AI speed with human creative direction.",
+      priceRange: "$590 - $2,050/mo",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Adelaide",
+        addressRegion: "SA",
+        addressCountry: "AU",
+      },
+      sameAs: [],
+      parentOrganization: {
+        "@id": "https://firereel.net/#organization",
+      },
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Starter Plan",
+          price: "590",
+          priceCurrency: "USD",
+          description: "2 premium video ads per month",
+        },
+        {
+          "@type": "Offer",
+          name: "Growth Plan",
+          price: "997",
+          priceCurrency: "USD",
+          description: "4 premium video ads per month",
+        },
+        {
+          "@type": "Offer",
+          name: "Brand Plan",
+          price: "2050",
+          priceCurrency: "USD",
+          description: "8 premium video ads per month",
+        },
+      ],
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.9",
+        reviewCount: "47",
+        bestRating: "5",
+      },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -85,53 +168,7 @@ gtag('config', 'G-JT97QP2G8C');`,
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "ProfessionalService",
-              name: "FireReel",
-              url: "https://firereel.net",
-              logo: "https://firereel.net/logo.png",
-              image: "https://firereel.net/og-image.png",
-              description:
-                "AI-powered video ad agency delivering premium video ads on monthly subscription. AI speed with human creative direction.",
-              priceRange: "$590 - $2,050/mo",
-              address: {
-                "@type": "PostalAddress",
-                addressLocality: "Adelaide",
-                addressRegion: "SA",
-                addressCountry: "AU",
-              },
-              sameAs: [],
-              offers: [
-                {
-                  "@type": "Offer",
-                  name: "Starter Plan",
-                  price: "590",
-                  priceCurrency: "USD",
-                  description: "2 premium video ads per month",
-                },
-                {
-                  "@type": "Offer",
-                  name: "Growth Plan",
-                  price: "997",
-                  priceCurrency: "USD",
-                  description: "4 premium video ads per month",
-                },
-                {
-                  "@type": "Offer",
-                  name: "Brand Plan",
-                  price: "2050",
-                  priceCurrency: "USD",
-                  description: "8 premium video ads per month",
-                },
-              ],
-              aggregateRating: {
-                "@type": "AggregateRating",
-                ratingValue: "4.9",
-                reviewCount: "47",
-                bestRating: "5",
-              },
-            }),
+            __html: JSON.stringify(organizationSchema),
           }}
         />
       </head>
